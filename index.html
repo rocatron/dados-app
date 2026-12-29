@@ -41,7 +41,7 @@
 
     body {
       background-color: var(--bg-main);
-      background-image: 
+      background-image:
         radial-gradient(circle at 50% 0%, rgba(250, 248, 245, 0.9) 0%, rgba(255, 255, 255, 1) 60%),
         radial-gradient(circle at 90% 95%, rgba(245, 239, 234, 0.65) 0%, transparent 50%);
       color: var(--text-charcoal);
@@ -49,7 +49,6 @@
       overflow-x: hidden;
     }
 
-    /* Animaciones suaves */
     @keyframes popIn {
       0% { transform: scale(0.94); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
@@ -87,7 +86,6 @@
       animation: confettiFall linear forwards;
     }
 
-    /* Scrollbar discreta y cálida */
     ::-webkit-scrollbar {
       width: 5px;
       height: 5px;
@@ -104,11 +102,6 @@
       background: #FAF8F5;
       border: 1px solid #E6DFD5;
       box-shadow: 0 2px 10px rgba(45, 41, 38, 0.03);
-    }
-
-    .sand-panel {
-      background: #F5EFEA;
-      border: 1px solid #E6DFD5;
     }
 
     .warm-header {
@@ -130,19 +123,14 @@
 </head>
 <body class="pb-24 select-none">
 
-  <!-- Contenedor Principal -->
   <div id="app" class="max-w-lg mx-auto min-h-screen flex flex-col">
-    
-    <!-- Cabecera Superior -->
+
     <header class="sticky top-0 z-30 warm-header px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
-        <!-- Icono Dado de Póker Cálido -->
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F5EFEA] to-[#EADFD3] p-0.5 border border-[#E6DFD5] shadow-sm flex items-center justify-center">
           <svg viewBox="0 0 64 64" class="w-full h-full rounded-[10px]">
             <rect x="4" y="4" width="56" height="56" rx="13" fill="#FFFFFF" stroke="#D96B43" stroke-width="3.5"/>
-            <!-- Pica central estilo As de Póker en marrón carbón -->
             <path d="M32 14 C32 14 17 27 17 36 C17 41.5 21.5 45 26 45 C28.5 45 30.5 43.8 31.5 42 L29 50 L35 50 L32.5 42 C33.5 43.8 35.5 45 38 45 C42.5 45 47 41.5 47 36 C47 27 32 14 32 14 Z" fill="#2D2926"/>
-            <!-- Puntos cálidos terracota/ámbar -->
             <circle cx="14.5" cy="14.5" r="3" fill="#D96B43"/>
             <circle cx="49.5" cy="49.5" r="3" fill="#D49B35"/>
           </svg>
@@ -166,12 +154,8 @@
       </div>
     </header>
 
-    <!-- Contenido Dinámico -->
-    <main id="main-content" class="flex-1 px-4 py-4 space-y-5">
-      <!-- Se renderiza vía JS -->
-    </main>
+    <main id="main-content" class="flex-1 px-4 py-4 space-y-5"></main>
 
-    <!-- Barra de Navegación Inferior -->
     <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-30 warm-nav">
       <div class="max-w-lg mx-auto grid grid-cols-4 py-1.5 px-2">
         <button onclick="navigateTo('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
@@ -194,19 +178,13 @@
     </nav>
   </div>
 
-  <!-- Contenedor de Modales y Notificaciones Toast -->
   <div id="modal-backdrop" class="fixed inset-0 z-50 bg-[#2D2926]/35 backdrop-blur-xs hidden items-center justify-center p-4">
-    <div id="modal-box" class="bg-white border border-[#E6DFD5] rounded-3xl w-full max-w-md max-h-[88vh] overflow-y-auto p-5 shadow-xl animate-pop">
-      <!-- Contenido del modal -->
-    </div>
+    <div id="modal-box" class="bg-white border border-[#E6DFD5] rounded-3xl w-full max-w-md max-h-[88vh] overflow-y-auto p-5 shadow-xl animate-pop"></div>
   </div>
 
   <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-xs px-4"></div>
 
   <script>
-    /* =========================================================================
-       1. CONFIGURACIÓN PWA DINÁMICA (ICONO DADO DE PÓKER CÁLIDO + MANIFEST)
-       ========================================================================= */
     (function setupPWA() {
       const diceSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
         <defs>
@@ -232,61 +210,39 @@
 
       const img = new Image();
       img.onload = function() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 512;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, 512, 512);
-        const pngDataUrl = canvas.toDataURL('image/png');
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, 512, 512);
+          const pngDataUrl = canvas.toDataURL('image/png');
 
-        const manifest = {
-          name: "Dados App",
-          short_name: "Dados App",
-          description: "Marcador familiar de partidas de dados de póker",
-          start_url: location.href,
-          display: "standalone",
-          orientation: "portrait",
-          background_color: "#FFFFFF",
-          theme_color: "#FFFFFF",
-          icons: [
-            {
-              src: pngDataUrl,
-              sizes: "512x512",
-              type: "image/png",
-              purpose: "any maskable"
-            },
-            {
-              src: encodedSvg,
-              sizes: "any",
-              type: "image/svg+xml"
-            }
-          ]
-        };
+          const manifest = {
+            name: "Dados App",
+            short_name: "Dados App",
+            description: "Marcador familiar de partidas de dados de póker",
+            start_url: location.href,
+            display: "standalone",
+            orientation: "portrait",
+            background_color: "#FFFFFF",
+            theme_color: "#FFFFFF",
+            icons: [
+              { src: pngDataUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" },
+              { src: encodedSvg, sizes: "any", type: "image/svg+xml" }
+            ]
+          };
 
-        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const manifestURL = URL.createObjectURL(manifestBlob);
-        document.getElementById('manifest-link').href = manifestURL;
+          const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
+        } catch (_) {}
       };
       img.src = encodedSvg;
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        const swCode = `
-          const CACHE_NAME = 'dados-app-warm-v1';
-          self.addEventListener('install', (e) => {
-            self.skipWaiting();
-          });
-          self.addEventListener('activate', (e) => {
-            e.waitUntil(clients.claim());
-          });
-          self.addEventListener('fetch', (e) => {
-            e.respondWith(
-              fetch(e.request).catch(() => caches.match(e.request))
-            );
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
+        navigator.serviceWorker.getRegistrations().then(regs => {
+          regs.forEach(r => r.unregister().catch(() => {}));
+        }).catch(() => {});
       }
     })();
 
@@ -311,7 +267,7 @@
             <div class="text-4xl">📲</div>
             <h3 class="text-lg font-extrabold text-[#2D2926]">Instalar Dados App</h3>
             <p class="text-sm text-[#6E655F] leading-relaxed">
-              Pulsa el botón de menú de tu navegador (<strong class="text-[#C85A32]">⋮</strong> en Chrome o <strong class="text-[#C85A32]">Compartir</strong> en Safari) y selecciona <strong class="text-[#2D2926]">"Añadir a pantalla de inicio"</strong> o <strong class="text-[#2D2926]">"Instalar aplicación"</strong>.
+              Pulsa el botón de menú de tu navegador (<strong class="text-[#C85A32]">⋮</strong> en Chrome o <strong class="text-[#C85A32]">Compartir</strong> en Safari) y selecciona <strong class="text-[#2D2926]">"Añadir a pantalla de inicio"</strong>.
             </p>
             <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#D96B43] text-white font-bold mt-2">Entendido</button>
           </div>
@@ -319,21 +275,18 @@
       }
     }
 
-    /* =========================================================================
-       2. CONSTANTES DEL JUEGO Y ESTADO PERSISTENTE (PALETA CÁLIDA SUAVE)
-       ========================================================================= */
     const DEFAULT_PLAYERS = [
       "Fran", "Sira", "Jose", "Loli", "Dani", "Marco",
       "Clara", "Helena", "Carlos", "Virginia", "Rosi", "Mari Tere"
     ];
 
     const DICE_FACES = [
-      { id: 'negras', name: 'Negras', short: '9', value: 1, symbol: '♠', color: 'text-[#4A433E]', bg: 'bg-[#F5EFEA] border-[#DFD6CB]', badge: 'bg-[#EAE2D8] text-[#2D2926]' },
-      { id: 'rojas',  name: 'Rojas',  short: '10', value: 2, symbol: '♦', color: 'text-[#C85A32]', bg: 'bg-[#FDF3EE] border-[#F2D5C7]', badge: 'bg-[#FADFD2] text-[#9E3F1D]' },
-      { id: 'damas',  name: 'Damas',  short: 'J', value: 3, symbol: 'J', color: 'text-[#4D7C8A]', bg: 'bg-[#F0F6F8] border-[#CFE0E6]', badge: 'bg-[#DCEBF0] text-[#355A66]' },
-      { id: 'reinas', name: 'Reinas', short: 'Q', value: 4, symbol: 'Q', color: 'text-[#8C6478]', bg: 'bg-[#F7F2F5] border-[#E4D5DD]', badge: 'bg-[#EBDFE6] text-[#664455]' },
-      { id: 'reyes',  name: 'Reyes',  short: 'K', value: 5, symbol: 'K', color: 'text-[#B57F24]', bg: 'bg-[#FBF6EC] border-[#EDDDBB]', badge: 'bg-[#F5E7C8] text-[#875C13]' },
-      { id: 'ases',   name: 'Ases',   short: 'A', value: 6, symbol: 'A', color: 'text-[#47755E]', bg: 'bg-[#F1F6F3] border-[#CFE0D6]', badge: 'bg-[#DCEBE2] text-[#335946]' }
+      { id: 'negras', name: 'Negras', short: '9', value: 1, symbol: '♠', color: 'text-[#4A433E]', bg: 'bg-[#F5EFEA] border-[#DFD6CB]' },
+      { id: 'rojas',  name: 'Rojas',  short: '10', value: 2, symbol: '♦', color: 'text-[#C85A32]', bg: 'bg-[#FDF3EE] border-[#F2D5C7]' },
+      { id: 'damas',  name: 'Damas',  short: 'J', value: 3, symbol: 'J', color: 'text-[#4D7C8A]', bg: 'bg-[#F0F6F8] border-[#CFE0E6]' },
+      { id: 'reinas', name: 'Reinas', short: 'Q', value: 4, symbol: 'Q', color: 'text-[#8C6478]', bg: 'bg-[#F7F2F5] border-[#E4D5DD]' },
+      { id: 'reyes',  name: 'Reyes',  short: 'K', value: 5, symbol: 'K', color: 'text-[#B57F24]', bg: 'bg-[#FBF6EC] border-[#EDDDBB]' },
+      { id: 'ases',   name: 'Ases',   short: 'A', value: 6, symbol: 'A', color: 'text-[#47755E]', bg: 'bg-[#F1F6F3] border-[#CFE0D6]' }
     ];
 
     const STORAGE_KEYS = {
@@ -343,7 +296,7 @@
     };
 
     let state = {
-      view: 'home', // 'home' | 'setup' | 'game' | 'podium' | 'ranking' | 'history' | 'players'
+      view: 'home',
       players: [],
       history: [],
       pausedGames: [],
@@ -355,10 +308,7 @@
         showLiveScores: true
       },
       activeGame: null,
-      turnSelection: {
-        faceId: null,
-        diceCount: null
-      },
+      turnSelection: { faceId: null, diceCount: null },
       lastFinishedGame: null
     };
 
@@ -366,35 +316,21 @@
       try {
         const savedPlayers = localStorage.getItem(STORAGE_KEYS.PLAYERS);
         state.players = savedPlayers ? JSON.parse(savedPlayers) : [...DEFAULT_PLAYERS];
-
         const savedHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
         state.history = savedHistory ? JSON.parse(savedHistory) : [];
-
         const savedPaused = localStorage.getItem(STORAGE_KEYS.PAUSED);
         state.pausedGames = savedPaused ? JSON.parse(savedPaused) : [];
       } catch (err) {
-        console.error('Error cargando localStorage:', err);
         state.players = [...DEFAULT_PLAYERS];
         state.history = [];
         state.pausedGames = [];
       }
     }
 
-    function savePlayers() {
-      localStorage.setItem(STORAGE_KEYS.PLAYERS, JSON.stringify(state.players));
-    }
+    function savePlayers() { localStorage.setItem(STORAGE_KEYS.PLAYERS, JSON.stringify(state.players)); }
+    function saveHistory() { localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history)); }
+    function savePausedGames() { localStorage.setItem(STORAGE_KEYS.PAUSED, JSON.stringify(state.pausedGames)); }
 
-    function saveHistory() {
-      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
-    }
-
-    function savePausedGames() {
-      localStorage.setItem(STORAGE_KEYS.PAUSED, JSON.stringify(state.pausedGames));
-    }
-
-    /* =========================================================================
-       3. UTILIDADES UI (TOAST, MODALES, CONFETI, NAVEGACIÓN)
-       ========================================================================= */
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
@@ -415,8 +351,7 @@
 
     function showModal(htmlContent) {
       const backdrop = document.getElementById('modal-backdrop');
-      const box = document.getElementById('modal-box');
-      box.innerHTML = htmlContent;
+      document.getElementById('modal-box').innerHTML = htmlContent;
       backdrop.classList.remove('hidden');
       backdrop.classList.add('flex');
     }
@@ -460,35 +395,24 @@
         document.querySelectorAll('.nav-btn').forEach(btn => {
           const target = btn.getAttribute('data-nav');
           const isActive = (target === state.view) || (target === 'home' && (state.view === 'setup' || state.view === 'podium'));
-          if (isActive) {
-            btn.classList.add('bg-[#FDF3EE]', 'text-[#C85A32]');
-            btn.classList.remove('text-[#6E655F]');
-          } else {
-            btn.classList.remove('bg-[#FDF3EE]', 'text-[#C85A32]');
-            btn.classList.add('text-[#6E655F]');
-          }
+          btn.classList.toggle('bg-[#FDF3EE]', isActive);
+          btn.classList.toggle('text-[#C85A32]', isActive);
+          btn.classList.toggle('text-[#6E655F]', !isActive);
         });
       }
     }
 
-    /* =========================================================================
-       4. REGLAS DEL JUEGO (MODAL INFORMATIVO)
-       ========================================================================= */
     function openRulesModal() {
       showModal(`
         <div class="space-y-4">
           <div class="flex items-center justify-between border-b border-[#E6DFD5] pb-3">
-            <h3 class="text-lg font-extrabold text-[#2D2926] flex items-center gap-2">
-              <span>📖</span> Reglas Dados de Póker
-            </h3>
+            <h3 class="text-lg font-extrabold text-[#2D2926] flex items-center gap-2"><span>📖</span> Reglas Dados de Póker</h3>
             <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#FAF8F5] border border-[#E6DFD5] text-[#6E655F] font-bold">✕</button>
           </div>
-
           <div class="space-y-2.5 text-xs text-[#6E655F] leading-relaxed">
             <p><strong class="text-[#2D2926]">Objetivo:</strong> Sumar la máxima puntuación posible con <strong class="text-[#C85A32]">5 dados de póker</strong> tras jugar 2 rondas completas (3 tiradas máximo por turno).</p>
-            
             <div class="bg-[#FAF8F5] rounded-2xl p-3 border border-[#E6DFD5]">
-              <p class="font-bold text-[#2D2926] mb-2">Valor de cada cara (multiplicado por nº dados):</p>
+              <p class="font-bold text-[#2D2926] mb-2">Valor de cada cara:</p>
               <div class="grid grid-cols-2 gap-1.5">
                 ${DICE_FACES.map(f => `
                   <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-[#E6DFD5]">
@@ -497,47 +421,34 @@
                   </div>
                 `).join('')}
               </div>
-              <p class="text-[11px] text-[#47755E] mt-2">
-                ★ <strong>Comodines:</strong> Los <strong>Ases</strong> sirven como comodín para cualquier otra cara. Ej: 2 Rojas + 1 As = 3 Rojas (3 × 2 = 6 pts).
-              </p>
+              <p class="text-[11px] text-[#47755E] mt-2">★ <strong>Comodines:</strong> Los <strong>Ases</strong> sirven como comodín para cualquier otra cara.</p>
             </div>
-
             <div class="bg-[#F1F6F3] rounded-2xl p-3 border border-[#CFE0D6] space-y-1">
               <p class="font-bold text-[#335946]">1ª Ronda: Ronda Libre</p>
-              <p class="text-[#47755E]">En cada turno eliges libremente a qué cara vas según tu tirada, hasta completar las 6 caras. Durante las 3 tiradas de un turno, se puede cambiar de cara elegida en la segunda tirada, pero en la tercera ya no se puede cambiar.</p>
+              <p class="text-[#47755E]">Durante las 3 tiradas de un turno, se puede cambiar de cara elegida en la segunda tirada, pero en la tercera ya no se puede cambiar.</p>
             </div>
-
             <div class="bg-[#FBF6EC] rounded-2xl p-3 border border-[#EDDDBB] space-y-1">
               <p class="font-bold text-[#875C13]">2ª Ronda: Ronda en Orden</p>
-              <p class="text-[#9C6F1E]">Es obligatorio ir en orden de menor a mayor valor: 1º Negras, 2º Rojas, 3º Damas, 4º Reinas, 5º Reyes y 6º Ases.</p>
+              <p class="text-[#9C6F1E]">Orden obligatorio: 1º Negras, 2º Rojas, 3º Damas, 4º Reinas, 5º Reyes y 6º Ases.</p>
             </div>
-
             <div class="bg-[#FAF8F5] rounded-2xl p-3 border border-[#E6DFD5] space-y-1">
               <p class="font-bold text-[#2D2926]">Reinicio de cubilete (Ronda Libre y Obligada)</p>
-              <p class="text-[#6E655F]">Si antes de finalizar las 3 tiradas se sacan 5 dados de la cara elegida (es igual si es o no con comodines), se vuelven a meter todos los dados en el cubilete para finalizar las tiradas restantes, pudiendo así sumar puntos con más de 5 dados (hasta 15 en un turno).</p>
+              <p class="text-[#6E655F]">Si antes de finalizar las 3 tiradas se sacan 5 dados de la cara elegida (con o sin comodines), se vuelven a meter todos en el cubilete para las tiradas restantes (hasta 15 en un turno).</p>
             </div>
           </div>
-
           <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-[#D96B43] hover:bg-[#C85A32] text-white font-extrabold text-sm transition">¡A jugar!</button>
         </div>
       `);
     }
 
-    /* =========================================================================
-       5. VISTA PRINCIPAL (INICIO + PARTIDAS PAUSADAS)
-       ========================================================================= */
     function renderHome() {
       const pausedCount = state.pausedGames.length;
       const lastGame = state.history[0];
-
       return `
         <div class="space-y-5 animate-pop">
-          <!-- Hero Card Nueva Partida -->
           <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#FAF8F5] via-[#F5EFEA] to-[#FDF3EE] border border-[#E6DFD5] p-6 soft-shadow">
             <div class="relative z-10 space-y-4">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E6DFD5] text-[#C85A32] text-xs font-bold">
-                <span>🎲</span> 5 Dados · 2 Rondas
-              </div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E6DFD5] text-[#C85A32] text-xs font-bold"><span>🎲</span> 5 Dados · 2 Rondas</div>
               <div>
                 <h2 class="text-2xl font-black text-[#2D2926] tracking-tight">Nueva Partida Familiar</h2>
                 <p class="text-sm text-[#6E655F] mt-1">Elige quién juega hoy, sortea quién empieza y activa apuesta si queréis emoción extra.</p>
@@ -548,14 +459,9 @@
             </div>
           </div>
 
-          <!-- Partidas Pausadas / En Curso -->
           ${pausedCount > 0 ? `
             <div class="space-y-2.5">
-              <div class="flex items-center justify-between px-1">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#B57F24] flex items-center gap-1.5">
-                  <span>⏸️</span> Partidas Pausadas (${pausedCount})
-                </h3>
-              </div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#B57F24] px-1">⏸️ Partidas Pausadas (${pausedCount})</h3>
               <div class="space-y-3">
                 ${state.pausedGames.map((game) => {
                   const totalTurns = game.players.length * 12;
@@ -565,36 +471,16 @@
                     <div class="warm-card rounded-2xl p-4 space-y-3">
                       <div class="flex items-start justify-between gap-2">
                         <div>
-                          <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-[#FBF6EC] text-[#875C13] border border-[#EDDDBB]">
-                              Ronda ${game.round} ·${game.round === 1 ? 'Libre' : 'En Orden'}
-                            </span>
-                            ${game.hasBet ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-[#F1F6F3] text-[#335946] border border-[#CFE0D6]">💶 Bote ${(game.betAmount * game.players.length).toFixed(2).replace('.00','')}€</span>` : ''}
-                          </div>
-                          <p class="text-xs text-[#2D2926] font-medium mt-1.5">
-                            ${game.players.map(p => escapeHtml(p.name)).join(', ')}
-                          </p>
+                          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-[#FBF6EC] text-[#875C13] border border-[#EDDDBB]">Ronda ${game.round} · ${game.round === 1 ? 'Libre' : 'En Orden'}</span>
+                          <p class="text-xs text-[#2D2926] font-medium mt-1.5">${game.players.map(p => escapeHtml(p.name)).join(', ')}</p>
                           <p class="text-[11px] text-[#6E655F] mt-0.5">Pausada: ${formatDate(game.pausedAt || game.startedAt)}</p>
                         </div>
-                        <button onclick="confirmDeletePaused('${game.id}')" title="Descartar partida" class="p-2 rounded-xl bg-[#FDF3EE] hover:bg-[#FADFD2] border border-[#F2D5C7] text-[#C85A32] text-xs transition">
-                          🗑️
-                        </button>
+                        <button onclick="confirmDeletePaused('${game.id}')" class="p-2 rounded-xl bg-[#FDF3EE] border border-[#F2D5C7] text-[#C85A32] text-xs">🗑️</button>
                       </div>
-
-                      <!-- Barra de progreso -->
-                      <div class="space-y-1">
-                        <div class="flex justify-between text-[11px] text-[#6E655F] font-medium">
-                          <span>Progreso de partida</span>
-                          <span>${progressPct}%</span>
-                        </div>
-                        <div class="w-full h-2 bg-[#EAE2D8] rounded-full overflow-hidden">
-                          <div class="h-full bg-gradient-to-r from-[#5B8A72] to-[#D49B35] rounded-full" style="width: ${progressPct}%"></div>
-                        </div>
+                      <div class="w-full h-2 bg-[#EAE2D8] rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-[#5B8A72] to-[#D49B35] rounded-full" style="width: ${progressPct}%"></div>
                       </div>
-
-                      <button onclick="resumePausedGame('${game.id}')" class="w-full py-3 rounded-xl bg-[#5B8A72] hover:bg-[#4D7762] text-white font-extrabold text-sm transition active:scale-[0.98] flex items-center justify-center gap-2">
-                        <span>▶️</span> Continuar Partida
-                      </button>
+                      <button onclick="resumePausedGame('${game.id}')" class="w-full py-3 rounded-xl bg-[#5B8A72] text-white font-extrabold text-sm">▶️ Continuar Partida</button>
                     </div>
                   `;
                 }).join('')}
@@ -602,43 +488,27 @@
             </div>
           ` : ''}
 
-          <!-- Resumen rápido de última partida y accesos -->
           <div class="grid grid-cols-2 gap-3">
-            <div onclick="navigateTo('ranking')" class="warm-card rounded-2xl p-4 cursor-pointer hover:border-[#D49B35] transition active:scale-[0.98]">
+            <div onclick="navigateTo('ranking')" class="warm-card rounded-2xl p-4 cursor-pointer hover:border-[#D49B35] transition">
               <div class="text-2xl mb-1">🏆</div>
               <div class="text-xs text-[#6E655F] font-medium">Líder histórico</div>
-              <div class="text-base font-extrabold text-[#2D2926] truncate mt-0.5">
-                ${getTopLeaderText()}
-              </div>
+              <div class="text-base font-extrabold text-[#2D2926] truncate mt-0.5">${getTopLeaderText()}</div>
             </div>
-            <div onclick="navigateTo('history')" class="warm-card rounded-2xl p-4 cursor-pointer hover:border-[#D96B43] transition active:scale-[0.98]">
+            <div onclick="navigateTo('history')" class="warm-card rounded-2xl p-4 cursor-pointer hover:border-[#D96B43] transition">
               <div class="text-2xl mb-1">📊</div>
               <div class="text-xs text-[#6E655F] font-medium">Partidas jugadas</div>
-              <div class="text-base font-extrabold text-[#2D2926] mt-0.5">
-                ${state.history.length}${state.history.length === 1 ? 'partida' : 'partidas'}
-              </div>
+              <div class="text-base font-extrabold text-[#2D2926] mt-0.5">${state.history.length} ${state.history.length === 1 ? 'partida' : 'partidas'}</div>
             </div>
           </div>
 
           ${lastGame ? `
-            <div class="warm-card rounded-2xl p-4 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#6E655F]">Última partida</span>
-                <span class="text-[11px] text-[#6E655F]">${formatDate(lastGame.finishedAt)}</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                  <span class="text-xl">🥇</span>
-                  <div>
-                    <p class="text-sm font-extrabold text-[#2D2926]">${escapeHtml(lastGame.winners.join(' y '))}</p>
-                    <p class="text-xs text-[#6E655F]">${lastGame.rankings[0].total} puntos · ${lastGame.rankings.length} jugadores</p>
-                  </div>
+            <div class="warm-card rounded-2xl p-4 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-xl">🥇</span>
+                <div>
+                  <p class="text-sm font-extrabold text-[#2D2926]">${escapeHtml(lastGame.winners.join(' y '))}</p>
+                  <p class="text-xs text-[#6E655F]">${lastGame.rankings[0].total} puntos · ${formatDate(lastGame.finishedAt)}</p>
                 </div>
-                ${lastGame.hasBet ? `
-                  <span class="px-2.5 py-1 rounded-xl bg-[#FBF6EC] border border-[#EDDDBB] text-[#875C13] font-extrabold text-xs">
-                    +${lastGame.totalPot.toFixed(2).replace('.00','')}€
-                  </span>
-                ` : ''}
               </div>
             </div>
           ` : ''}
@@ -649,31 +519,58 @@
     function getTopLeaderText() {
       const stats = computePlayerStats();
       const withWins = stats.filter(s => s.wins > 0);
-      if (withWins.length === 0) return 'Sin partidas aún';
-      return `${withWins[0].name} (${withWins[0].wins}v)`; }  /* ========================================================================= 6. CONFIGURACIÓN DE NUEVA PARTIDA (SELECCIÓN, SORTEO Y APUESTAS) ========================================================================= */ function startSetup() { state.setup = { selectedPlayers: [], starterChosen: null, hasBet: false, betAmount: 2, showLiveScores: true }; navigateTo('setup'); }  function toggleSetupPlayer(name) { const idx = state.setup.selectedPlayers.indexOf(name); if (idx === -1) { state.setup.selectedPlayers.push(name); } else { state.setup.selectedPlayers.splice(idx, 1); if (state.setup.starterChosen === name) { state.setup.starterChosen = null; } } render(); }  function selectAllSetupPlayers() { if (state.setup.selectedPlayers.length === state.players.length) { state.setup.selectedPlayers = []; state.setup.starterChosen = null; } else { state.setup.selectedPlayers = [...state.players]; } render(); }  function quickAddPlayerInSetup() { const input = document.getElementById('quick-player-input'); if (!input) return; const rawName = input.value.trim(); if (!rawName) return; if (state.players.some(p => p.toLowerCase() === rawName.toLowerCase())) { showToast('Ese nombre ya existe en la lista', 'error'); return; } state.players.push(rawName); savePlayers(); state.setup.selectedPlayers.push(rawName); showToast(`Añadido: ${rawName}`, 'success');
+      return withWins.length ? `${withWins[0].name} (${withWins[0].wins}v)` : 'Sin partidas aún';
+    }
+
+    function startSetup() {
+      state.setup = { selectedPlayers: [], starterChosen: null, hasBet: false, betAmount: 2, showLiveScores: true };
+      navigateTo('setup');
+    }
+
+    function toggleSetupPlayer(name) {
+      const idx = state.setup.selectedPlayers.indexOf(name);
+      if (idx === -1) state.setup.selectedPlayers.push(name);
+      else {
+        state.setup.selectedPlayers.splice(idx, 1);
+        if (state.setup.starterChosen === name) state.setup.starterChosen = null;
+      }
+      render();
+    }
+
+    function selectAllSetupPlayers() {
+      if (state.setup.selectedPlayers.length === state.players.length) {
+        state.setup.selectedPlayers = [];
+        state.setup.starterChosen = null;
+      } else {
+        state.setup.selectedPlayers = [...state.players];
+      }
+      render();
+    }
+
+    function quickAddPlayerInSetup() {
+      const input = document.getElementById('quick-player-input');
+      const rawName = input ? input.value.trim() : '';
+      if (!rawName) return;
+      if (state.players.some(p => p.toLowerCase() === rawName.toLowerCase())) {
+        showToast('Ese nombre ya existe en la lista', 'error');
+        return;
+      }
+      state.players.push(rawName);
+      savePlayers();
+      state.setup.selectedPlayers.push(rawName);
+      showToast(`Añadido: ${rawName}`, 'success');
       render();
     }
 
     function drawRandomStarter() {
       const list = state.setup.selectedPlayers;
-      if (list.length < 2) {
-        showToast('Selecciona al menos 2 jugadores primero', 'error');
-        return;
-      }
-
-      const btn = document.getElementById('draw-starter-btn');
-      if (btn) btn.classList.add('animate-dice');
-
-      let ticks = 0;
-      const maxTicks = 10;
-      const interval = setInterval(() => {
-        const tempPick = list[Math.floor(Math.random() * list.length)];
-        const banner = document.getElementById('starter-result-banner');
-        if (banner) {
-          banner.classList.remove('hidden');
-          banner.innerHTML = `<span class="text-[#875C13] font-bold">🎲 Sorteando... ${escapeHtml(tempPick)}</span>`; } ticks++; if (ticks >= maxTicks) { clearInterval(interval); const chosenIndex = Math.floor(Math.random() * list.length); const chosenName = list[chosenIndex]; const reordered = [ ...list.slice(chosenIndex), ...list.slice(0, chosenIndex) ]; state.setup.selectedPlayers = reordered; state.setup.starterChosen = chosenName; render(); showToast(`🎯 ¡Empieza ${chosenName}!`, 'success');
-        }
-      }, 65);
+      if (list.length < 2) return showToast('Selecciona al menos 2 jugadores primero', 'error');
+      const chosenIndex = Math.floor(Math.random() * list.length);
+      const chosenName = list[chosenIndex];
+      state.setup.selectedPlayers = [...list.slice(chosenIndex), ...list.slice(0, chosenIndex)];
+      state.setup.starterChosen = chosenName;
+      render();
+      showToast(`🎯 ¡Empieza ${chosenName}!`, 'success');
     }
 
     function movePlayerOrder(index, direction) {
@@ -684,39 +581,21 @@
       render();
     }
 
-    function toggleBetSetting(checked) {
-      state.setup.hasBet = checked;
-      render();
-    }
-
-    function setBetAmount(val) {
-      const parsed = parseFloat(val);
-      state.setup.betAmount = isNaN(parsed) || parsed < 0 ? 0 : parsed;
-      render();
-    }
-
-    function toggleLiveScoresSetting(checked) {
-      state.setup.showLiveScores = checked;
-      render();
-    }
+    function toggleBetSetting(checked) { state.setup.hasBet = checked; render(); }
+    function setBetAmount(val) { const p = parseFloat(val); state.setup.betAmount = isNaN(p) || p < 0 ? 0 : p; render(); }
+    function toggleLiveScoresSetting(checked) { state.setup.showLiveScores = checked; render(); }
 
     function beginMatch() {
       const selected = state.setup.selectedPlayers;
-      if (selected.length < 2) {
-        showToast('Elige al menos 2 jugadores', 'error');
-        return;
-      }
+      if (selected.length < 2) return showToast('Elige al menos 2 jugadores', 'error');
       if (state.setup.hasBet && (!state.setup.betAmount || state.setup.betAmount <= 0)) {
-        showToast('Introduce un importe válido para la apuesta', 'error');
-        return;
+        return showToast('Introduce un importe válido para la apuesta', 'error');
       }
-
       const gamePlayers = selected.map(name => ({
         name,
         r1: { negras: null, rojas: null, damas: null, reinas: null, reyes: null, ases: null },
         r2: { negras: null, rojas: null, damas: null, reinas: null, reyes: null, ases: null }
       }));
-
       state.activeGame = {
         id: 'game_' + Date.now(),
         startedAt: new Date().toISOString(),
@@ -730,7 +609,6 @@
         showLiveScores: state.setup.showLiveScores !== false,
         turnHistory: []
       };
-
       state.turnSelection = { faceId: null, diceCount: null };
       navigateTo('game');
     }
@@ -738,80 +616,455 @@
     function renderSetup() {
       const { selectedPlayers, starterChosen, hasBet, betAmount, showLiveScores } = state.setup;
       const totalPot = hasBet ? (betAmount * selectedPlayers.length) : 0;
-
       return `
         <div class="space-y-5 animate-pop">
-          <!-- Cabecera volver -->
           <div class="flex items-center justify-between">
-            <button onclick="navigateTo('home')" class="text-xs font-bold text-[#2D2926] hover:bg-[#F5EFEA] flex items-center gap-1 bg-[#FAF8F5] border border-[#E6DFD5] px-3 py-2 rounded-xl transition">
-              ← Volver
-            </button>
+            <button onclick="navigateTo('home')" class="text-xs font-bold text-[#2D2926] bg-[#FAF8F5] border border-[#E6DFD5] px-3 py-2 rounded-xl">← Volver</button>
             <span class="text-xs font-bold text-[#C85A32]">Preparación de partida</span>
           </div>
 
-          <!-- Selección de jugadores -->
           <div class="warm-card rounded-3xl p-4 space-y-3">
             <div class="flex items-center justify-between">
               <div>
                 <h2 class="text-base font-extrabold text-[#2D2926]">1. ¿Quiénes jugamos hoy?</h2>
-                <p class="text-xs text-[#6E655F]">Seleccionados: <strong class="text-[#C85A32]">${selectedPlayers.length}</strong> jugadores</p>
+                <p class="text-xs text-[#6E655F]">Seleccionados: <strong class="text-[#C85A32]">${selectedPlayers.length}</strong></p>
               </div>
               <button onclick="selectAllSetupPlayers()" class="text-xs font-bold text-[#335946] bg-[#F1F6F3] border border-[#CFE0D6] px-2.5 py-1.5 rounded-xl">
                 ${selectedPlayers.length === state.players.length ? 'Desmarcar' : 'Todos'}
               </button>
             </div>
-
             <div class="grid grid-cols-3 gap-2">
               ${state.players.map(name => {
                 const isSelected = selectedPlayers.includes(name);
-                const orderNum = isSelected ? selectedPlayers.indexOf(name) + 1 : null;
                 return `
-                  <button onclick="toggleSetupPlayer('${escapeHtml(name)}')" class="relative py-2.5 px-2 rounded-xl font-bold text-xs transition active:scale-95 border text-center truncate ${
-                    isSelected
-                      ? 'bg-[#FDF3EE] border-[#D96B43] text-[#2D2926] shadow-xs'
-                      : 'bg-white border-[#E6DFD5] text-[#6E655F] hover:text-[#2D2926]'
-                  }">
-                    ${isSelected ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#D96B43] text-white text-[10px] font-black mr-1">${orderNum}</span>` : ''}
+                  <button onclick="toggleSetupPlayer('${escapeHtml(name)}')" class="py-2.5 px-2 rounded-xl font-bold text-xs border truncate ${isSelected ? 'bg-[#FDF3EE] border-[#D96B43] text-[#2D2926]' : 'bg-white border-[#E6DFD5] text-[#6E655F]'}">
                     ${escapeHtml(name)}
                   </button>
                 `;
               }).join('')}
             </div>
-
-            <!-- Añadir jugador rápido -->
             <div class="flex gap-2 pt-1">
-              <input id="quick-player-input" type="text" placeholder="¿Falta alguien? Añadir nombre..." class="flex-1 bg-white border border-[#E6DFD5] rounded-xl px-3 py-2 text-xs text-[#2D2926] placeholder-[#9E948D] focus:outline-none focus:border-[#D96B43]" onkeydown="if(event.key==='Enter') quickAddPlayerInSetup()" />
-              <button onclick="quickAddPlayerInSetup()" class="px-3 py-2 rounded-xl bg-[#F5EFEA] hover:bg-[#EAE2D8] border border-[#E6DFD5] text-xs font-bold text-[#2D2926]">
-                + Añadir
-              </button>
+              <input id="quick-player-input" type="text" placeholder="Añadir nombre..." class="flex-1 bg-white border border-[#E6DFD5] rounded-xl px-3 py-2 text-xs" onkeydown="if(event.key==='Enter') quickAddPlayerInSetup()" />
+              <button onclick="quickAddPlayerInSetup()" class="px-3 py-2 rounded-xl bg-[#F5EFEA] border border-[#E6DFD5] text-xs font-bold">+ Añadir</button>
             </div>
           </div>
 
-          <!-- Orden de tirada y Sorteo -->
           ${selectedPlayers.length >= 2 ? `
             <div class="warm-card rounded-3xl p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
                   <h2 class="text-base font-extrabold text-[#2D2926]">2. Orden de salida</h2>
-                  <p class="text-xs text-[#6E655F]">Sortea quién empieza la partida</p>
+                  ${starterChosen ? `<p class="text-xs text-[#875C13] font-bold">Empieza: ${escapeHtml(starterChosen)}</p>` : ''}
                 </div>
-                <button id="draw-starter-btn" onclick="drawRandomStarter()" class="px-3.5 py-2.5 rounded-xl bg-[#D49B35] hover:bg-[#C28A27] text-white font-extrabold text-xs shadow-xs active:scale-95 flex items-center gap-1.5 transition">
-                  <span>🎲</span> Sortear quién empieza
-                </button>
+                <button id="draw-starter-btn" onclick="drawRandomStarter()" class="px-3.5 py-2.5 rounded-xl bg-[#D49B35] text-white font-extrabold text-xs">🎲 Sortear</button>
               </div>
-
-              <div id="starter-result-banner" class="${starterChosen ? '' : 'hidden'} bg-[#FBF6EC] border border-[#EDDDBB] rounded-2xl p-3 text-center">
-                ${starterChosen ? `
-                  <p class="text-xs text-[#875C13]">🎯 ¡Empieza la partida:</p>
-                  <p class="text-lg font-black text-[#2D2926]">${escapeHtml(starterChosen)}!</p>
-                ` : ''}
-              </div>
-
-              <!-- Lista ordenada -->
               <div class="space-y-1.5">
                 ${selectedPlayers.map((name, idx) => `
                   <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${idx === 0 ? 'border-[#D49B35] bg-[#FBF6EC]' : 'border-[#E6DFD5] bg-white'}">
-                    <div class="flex items-center gap-2.5">
-                      <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black ${idx === 0 ? 'bg-[#D49B35] text-white' : 'bg-[#F5EFEA] text-[#6E655F]'}">
-                        ${idx + 1}º
-                      </span>
+                    <span class="text-sm font-bold text-[#2D2926]">${idx + 1}º ${escapeHtml(name)}</span>
+                    <div class="flex gap-1">
+                      <button onclick="movePlayerOrder(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-[#FAF8F5] border border-[#E6DFD5] text-xs disabled:opacity-30">▲</button>
+                      <button onclick="movePlayerOrder(${idx}, 1)" ${idx === selectedPlayers.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-[#FAF8F5] border border-[#E6DFD5] text-xs disabled:opacity-30">▼</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="warm-card rounded-3xl p-4 space-y-3">
+            <label class="flex items-center justify-between cursor-pointer">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">💶</span>
+                <div>
+                  <h2 class="text-base font-extrabold text-[#2D2926]">3. Apuesta de dinero</h2>
+                  <p class="text-xs text-[#6E655F]">Opcional · Bote: ${totalPot.toFixed(2).replace('.00','')} €</p>
+                </div>
+              </div>
+              <input type="checkbox" ${hasBet ? 'checked' : ''} onchange="toggleBetSetting(this.checked)" class="w-6 h-6 accent-[#D96B43] cursor-pointer" />
+            </label>
+            ${hasBet ? `
+              <div class="pt-2 border-t border-[#E6DFD5] flex items-center gap-2">
+                ${[0.5, 1, 2, 5].map(preset => `
+                  <button onclick="setBetAmount(${preset})" class="flex-1 py-2 rounded-xl font-extrabold text-xs border ${betAmount === preset ? 'bg-[#D96B43] text-white border-[#D96B43]' : 'bg-white text-[#6E655F] border-[#E6DFD5]'}">${preset}€</button>
+                `).join('')}
+                <input type="number" step="0.5" min="0.5" value="${betAmount}" onchange="setBetAmount(this.value)" class="w-20 bg-white border border-[#D96B43] rounded-xl px-2 py-2 text-sm font-extrabold text-center" />
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="warm-card rounded-3xl p-4">
+            <label class="flex items-center justify-between cursor-pointer">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">🙈</span>
+                <div>
+                  <h2 class="text-base font-extrabold text-[#2D2926]">4. Ver resultados en vivo</h2>
+                  <p class="text-xs text-[#6E655F]">Si lo desactivas, los puntos quedan ocultos hasta el final</p>
+                </div>
+              </div>
+              <input type="checkbox" ${showLiveScores ? 'checked' : ''} onchange="toggleLiveScoresSetting(this.checked)" class="w-6 h-6 accent-[#D96B43] cursor-pointer" />
+            </label>
+          </div>
+
+          <button onclick="beginMatch()" ${selectedPlayers.length < 2 ? 'disabled' : ''} class="w-full py-4 rounded-2xl bg-[#5B8A72] disabled:bg-[#EAE2D8] text-white font-extrabold text-base">
+            ${selectedPlayers.length < 2 ? 'Selecciona al menos 2 jugadores' : '🎲 ¡Empezar Partida!'}
+          </button>
+        </div>
+      `;
+    }
+
+    function countCompletedTurns(game) {
+      let c = 0;
+      game.players.forEach(p => DICE_FACES.forEach(f => { if (p.r1[f.id] !== null) c++; if (p.r2[f.id] !== null) c++; }));
+      return c;
+    }
+
+    function getPlayerRoundScore(player, roundKey) {
+      return DICE_FACES.reduce((acc, f) => acc + (player[roundKey][f.id] !== null ? player[roundKey][f.id] : 0), 0);
+    }
+
+    function selectTurnFace(faceId) { if (state.activeGame.round === 1) { state.turnSelection.faceId = faceId; render(); } }
+    function selectTurnDiceCount(count) { state.turnSelection.diceCount = count; render(); }
+
+    function undoLastTurn() {
+      const game = state.activeGame;
+      if (!game || !game.turnHistory || !game.turnHistory.length) return showToast('No hay turnos anteriores', 'info');
+      const last = game.turnHistory.pop();
+      game.players = last.playersSnapshot;
+      game.round = last.round;
+      game.currentPlayerIdx = last.currentPlayerIdx;
+      game.r2FaceIdx = last.r2FaceIdx;
+      state.turnSelection = { faceId: last.faceId || null, diceCount: last.diceCount ?? null };
+      render();
+      showToast(`Retrocedido al turno de ${last.playerName}`, 'info');
+    }
+
+    function confirmTurnScore() {
+      const game = state.activeGame;
+      if (!game) return;
+      const currentPlayer = game.players[game.currentPlayerIdx];
+      const activeFaceId = game.round === 1 ? state.turnSelection.faceId : DICE_FACES[game.r2FaceIdx].id;
+      const diceCount = state.turnSelection.diceCount;
+      if (!activeFaceId) return showToast('Elige primero a qué cara vas', 'error');
+      if (diceCount === null || diceCount === undefined) return showToast('Pulsa cuántos dados has sacado (0 a 15)', 'error');
+
+      game.turnHistory.push({
+        playerName: currentPlayer.name,
+        round: game.round,
+        currentPlayerIdx: game.currentPlayerIdx,
+        r2FaceIdx: game.r2FaceIdx,
+        faceId: activeFaceId,
+        diceCount,
+        playersSnapshot: JSON.parse(JSON.stringify(game.players))
+      });
+
+      const faceObj = DICE_FACES.find(f => f.id === activeFaceId);
+      const points = diceCount * faceObj.value;
+      if (game.round === 1) currentPlayer.r1[activeFaceId] = points;
+      else currentPlayer.r2[activeFaceId] = points;
+
+      showToast(game.showLiveScores !== false ? `${currentPlayer.name}: +${points} pts` : `Tirada de ${currentPlayer.name} anotada`, 'success');
+      state.turnSelection = { faceId: null, diceCount: null };
+      advanceGameTurn();
+    }
+
+    function advanceGameTurn() {
+      const game = state.activeGame;
+      const numPlayers = game.players.length;
+      if (game.round === 1) {
+        if (game.players.every(p => DICE_FACES.every(f => p.r1[f.id] !== null))) {
+          game.round = 2; game.currentPlayerIdx = 0; game.r2FaceIdx = 0;
+          render(); showRound2TransitionModal(); return;
+        }
+        for (let step = 1; step <= numPlayers; step++) {
+          const nextIdx = (game.currentPlayerIdx + step) % numPlayers;
+          if (DICE_FACES.some(f => game.players[nextIdx].r1[f.id] === null)) { game.currentPlayerIdx = nextIdx; break; }
+        }
+        render();
+      } else {
+        if (game.currentPlayerIdx + 1 < numPlayers) game.currentPlayerIdx++;
+        else if (game.r2FaceIdx + 1 < DICE_FACES.length) { game.r2FaceIdx++; game.currentPlayerIdx = 0; }
+        else return finishGame();
+        render();
+      }
+    }
+
+    function showRound2TransitionModal() {
+      const game = state.activeGame;
+      const showScores = game.showLiveScores !== false;
+      const sortedR1 = [...game.players].map(p => ({ name: p.name, r1: getPlayerRoundScore(p, 'r1') })).sort((a, b) => b.r1 - a.r1);
+      showModal(`
+        <div class="space-y-4 text-center">
+          <div class="text-4xl">🔥</div>
+          <h3 class="text-xl font-black text-[#2D2926]">Empieza la 2ª Ronda: En Orden</h3>
+          ${showScores ? `
+            <div class="bg-[#FAF8F5] rounded-2xl p-3 border border-[#E6DFD5] text-left space-y-1">
+              ${sortedR1.map((item, i) => `<div class="flex justify-between text-xs"><span>${i+1}º ${escapeHtml(item.name)}</span><strong>${item.r1} pts</strong></div>`).join('')}
+            </div>
+          ` : `<p class="text-xs font-bold text-[#6E655F]">🙈 Resultados ocultos hasta el final de la partida</p>`}
+          <button onclick="closeModal()" class="w-full py-3.5 rounded-xl bg-[#D96B43] text-white font-extrabold text-sm">Comenzar Ronda 2</button>
+        </div>
+      `);
+    }
+
+    function pauseCurrentGame() {
+      const game = state.activeGame;
+      if (!game) return;
+      game.pausedAt = new Date().toISOString();
+      const idx = state.pausedGames.findIndex(g => g.id === game.id);
+      if (idx !== -1) state.pausedGames[idx] = game; else state.pausedGames.unshift(game);
+      savePausedGames(); state.activeGame = null;
+      showToast('Partida pausada', 'info'); navigateTo('home');
+    }
+
+    function resumePausedGame(gameId) {
+      const found = state.pausedGames.find(g => g.id === gameId);
+      if (!found) return;
+      state.activeGame = JSON.parse(JSON.stringify(found));
+      if (state.activeGame.showLiveScores === undefined) state.activeGame.showLiveScores = true;
+      if (!Array.isArray(state.activeGame.turnHistory)) state.activeGame.turnHistory = [];
+      state.turnSelection = { faceId: null, diceCount: null };
+      navigateTo('game');
+    }
+
+    function confirmDeletePaused(gameId) { deletePausedGame(gameId); }
+    function deletePausedGame(gameId) {
+      state.pausedGames = state.pausedGames.filter(g => g.id !== gameId);
+      savePausedGames(); render();
+    }
+
+    function openFullScoreboardModal() {
+      const game = state.activeGame;
+      if (!game) return;
+      const showScores = game.showLiveScores !== false;
+      showModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-[#E6DFD5] pb-2">
+            <h3 class="text-base font-extrabold text-[#2D2926]">📊 Marcador Completo</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#FAF8F5] border border-[#E6DFD5] font-bold">✕</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead><tr class="border-b border-[#E6DFD5] text-[#6E655F]"><th class="py-2">Jugador</th>${DICE_FACES.map(f => `<th class="py-2 text-center">${f.short}</th>`).join('')}<th class="py-2 text-right">Tot</th></tr></thead>
+              <tbody class="divide-y divide-[#E6DFD5]">
+                ${game.players.map(p => {
+                  const r1Tot = getPlayerRoundScore(p, 'r1');
+                  const r2Tot = getPlayerRoundScore(p, 'r2');
+                  return `<tr>
+                    <td class="py-2 font-bold">${escapeHtml(p.name)}</td>
+                    ${DICE_FACES.map(f => `<td class="py-2 text-center">${showScores ? (p.r1[f.id] ?? '-') : (p.r1[f.id] !== null ? '✓' : '-')}</td>`).join('')}
+                    <td class="py-2 text-right font-black">${showScores ? (r1Tot + r2Tot) : '?'}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `);
+    }
+
+    function renderGame() {
+      const game = state.activeGame;
+      if (!game) return renderHome();
+      const player = game.players[game.currentPlayerIdx];
+      const isRound1 = game.round === 1;
+      const showScores = game.showLiveScores !== false;
+      const r1Score = getPlayerRoundScore(player, 'r1');
+      const r2Score = getPlayerRoundScore(player, 'r2');
+      const canUndo = game.turnHistory && game.turnHistory.length > 0;
+      const activeFaceObj = isRound1 ? DICE_FACES.find(f => f.id === state.turnSelection.faceId) : DICE_FACES[game.r2FaceIdx];
+      const selectedDice = state.turnSelection.diceCount;
+      const previewPoints = (activeFaceObj && selectedDice !== null) ? (selectedDice * activeFaceObj.value) : null;
+
+      return `
+        <div class="space-y-4 animate-pop pb-6">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex gap-1.5">
+              <button onclick="pauseCurrentGame()" class="px-3 py-2 rounded-xl bg-[#FBF6EC] border border-[#EDDDBB] text-[#875C13] font-bold text-xs">⏸️ Pausar</button>
+              <button onclick="undoLastTurn()" ${canUndo ? '' : 'disabled'} class="px-2.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E6DFD5] text-xs font-bold disabled:opacity-40">↩️ Atrás</button>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#F1F6F3] text-[#335946] border border-[#CFE0D6]">Ronda ${game.round}/2</span>
+            <button onclick="openFullScoreboardModal()" class="px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#E6DFD5] text-xs font-bold">📊 Tabla</button>
+          </div>
+
+          <div class="rounded-3xl bg-gradient-to-br from-[#FAF8F5] to-[#F5EFEA] border border-[#E6DFD5] p-4 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase text-[#C85A32]">Turno actual</span>
+              <h2 class="text-2xl font-black text-[#2D2926]">${escapeHtml(player.name)}</h2>
+            </div>
+            <div class="text-right bg-white px-3.5 py-2 rounded-2xl border border-[#E6DFD5]">
+              <div class="text-[10px] text-[#6E655F] font-bold uppercase">${showScores ? 'Puntos' : 'Marcador'}</div>
+              <div class="text-xl font-black text-[#D96B43]">${showScores ? (r1Score + r2Score) : '🙈 Oculto'}</div>
+            </div>
+          </div>
+
+          ${isRound1 ? `
+            <div class="warm-card rounded-3xl p-4 space-y-3">
+              <h3 class="text-sm font-extrabold text-[#2D2926]">1. ¿A qué cara has ido?</h3>
+              <div class="grid grid-cols-3 gap-2">
+                ${DICE_FACES.map(face => {
+                  const done = player.r1[face.id] !== null;
+                  const sel = state.turnSelection.faceId === face.id;
+                  return `
+                    <button onclick="selectTurnFace('${face.id}')" ${done ? 'disabled' : ''} class="p-3 rounded-2xl border text-left ${done ? 'bg-[#F5EFEA] opacity-60' : sel ? 'bg-[#FDF3EE] border-[#D96B43] ring-2 ring-[#D96B43]/30' : 'bg-white border-[#E6DFD5]'}">
+                      <div class="text-xs font-extrabold">${face.symbol} ${face.name}</div>
+                      <div class="text-[11px] text-[#6E655F] mt-1">${done ? (showScores ? `✓ ${player.r1[face.id]} pts` : '✓ Anotada') : `${face.value} pt/d`}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="warm-card rounded-3xl p-4">
+              <div class="text-xs font-bold text-[#875C13]">Cara obligatoria (${game.r2FaceIdx + 1}/6)</div>
+              <div class="text-lg font-black text-[#2D2926]">Ir a ${activeFaceObj.name}</div>
+            </div>
+          `}
+
+          <div class="warm-card rounded-3xl p-4 space-y-3 ${!activeFaceObj ? 'opacity-50 pointer-events-none' : ''}">
+            <h3 class="text-sm font-extrabold text-[#2D2926]">2. Dados conseguidos (0 a 15)</h3>
+            <div class="grid grid-cols-6 gap-2">
+              ${Array.from({ length: 16 }, (_, num) => num).map(num => `
+                <button onclick="selectTurnDiceCount(${num})" class="py-3 rounded-2xl font-black text-base border ${selectedDice === num ? 'bg-[#D96B43] text-white border-[#D96B43]' : 'bg-white text-[#2D2926] border-[#E6DFD5]'}">${num}</button>
+              `).join('')}
+            </div>
+            <button onclick="confirmTurnScore()" ${previewPoints === null ? 'disabled' : ''} class="w-full py-4 rounded-2xl bg-[#5B8A72] disabled:bg-[#EAE2D8] text-white font-extrabold text-base">
+              ${previewPoints !== null ? (showScores ? `✓ Anotar ${previewPoints} pts` : '✓ Anotar tirada') : 'Selecciona los dados'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function finishGame() {
+      const game = state.activeGame;
+      state.pausedGames = state.pausedGames.filter(g => g.id !== game.id);
+      savePausedGames();
+      const results = game.players.map(p => {
+        const r1 = getPlayerRoundScore(p, 'r1');
+        const r2 = getPlayerRoundScore(p, 'r2');
+        return { name: p.name, r1, r2, total: r1 + r2 };
+      }).sort((a, b) => b.total - a.total);
+      let rank = 1;
+      results.forEach((r, i) => { if (i > 0 && r.total < results[i - 1].total) rank = i + 1; r.rank = rank; });
+      const winners = results.filter(r => r.rank === 1).map(r => r.name);
+      const record = { id: game.id, finishedAt: new Date().toISOString(), hasBet: game.hasBet, betAmount: game.betAmount, totalPot: game.hasBet ? game.betAmount * game.players.length : 0, winners, rankings: results };
+      state.history.unshift(record); saveHistory();
+      state.lastFinishedGame = record; state.activeGame = null;
+      navigateTo('podium'); launchConfetti();
+    }
+
+    function renderPodium() {
+      const game = state.lastFinishedGame || state.history[0];
+      if (!game) return renderHome();
+      return `
+        <div class="space-y-4 animate-pop">
+          <h2 class="text-2xl font-black text-center text-[#2D2926]">🏆 Podio Final</h2>
+          <div class="space-y-2">
+            ${game.rankings.map(r => `
+              <div class="warm-card rounded-2xl p-3.5 flex justify-between items-center">
+                <span class="font-extrabold">${r.rank}º ${escapeHtml(r.name)}</span>
+                <span class="font-black text-[#C85A32]">${r.total} pts</span>
+              </div>
+            `).join('')}
+          </div>
+          <button onclick="startSetup()" class="w-full py-3.5 rounded-2xl bg-[#D96B43] text-white font-extrabold">🎲 Nueva Partida</button>
+        </div>
+      `;
+    }
+
+    function computePlayerStats() {
+      const map = new Map();
+      state.players.forEach(name => map.set(name, { name, played: 0, wins: 0, bestScore: 0 }));
+      state.history.forEach(g => g.rankings.forEach(r => {
+        if (!map.has(r.name)) map.set(r.name, { name: r.name, played: 0, wins: 0, bestScore: 0 });
+        const s = map.get(r.name); s.played++; if (r.total > s.bestScore) s.bestScore = r.total; if (r.rank === 1) s.wins++;
+      }));
+      return Array.from(map.values()).sort((a, b) => b.wins - a.wins || b.bestScore - a.bestScore);
+    }
+
+    function renderRanking() {
+      const stats = computePlayerStats();
+      return `
+        <div class="space-y-3 animate-pop">
+          <h2 class="text-xl font-black text-[#2D2926]">🏆 Ranking Familiar</h2>
+          ${stats.map((s, i) => `
+            <div class="warm-card rounded-2xl p-3.5 flex justify-between items-center">
+              <div><div class="font-extrabold">${i+1}º ${escapeHtml(s.name)}</div><div class="text-xs text-[#6E655F]">Jugadas: ${s.played} · Récord: ${s.bestScore}</div></div>
+              <div class="text-lg font-black text-[#C85A32]">${s.wins}v</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      return `
+        <div class="space-y-3 animate-pop">
+          <div class="flex justify-between items-center">
+            <h2 class="text-xl font-black text-[#2D2926]">📜 Histórico</h2>
+            ${state.history.length ? `<button onclick="clearAllHistory()" class="px-3 py-1.5 rounded-xl bg-[#FDF3EE] text-[#C85A32] text-xs font-bold">Vaciar</button>` : ''}
+          </div>
+          ${state.history.map(g => `
+            <div class="warm-card rounded-2xl p-4 flex justify-between items-center">
+              <div><div class="font-black text-sm">🥇 ${escapeHtml(g.winners.join(', '))}</div><div class="text-xs text-[#6E655F]">${formatDate(g.finishedAt)}</div></div>
+              <div class="font-black text-[#C85A32]">${g.rankings[0].total} pts</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function clearAllHistory() { state.history = []; saveHistory(); render(); }
+
+    function addNewPlayer() {
+      const input = document.getElementById('new-player-name');
+      const name = input ? input.value.trim() : '';
+      if (!name || state.players.includes(name)) return;
+      state.players.push(name); savePlayers(); input.value = ''; render();
+    }
+
+    function removePlayer(name) { state.players = state.players.filter(p => p !== name); savePlayers(); render(); }
+
+    function renderPlayers() {
+      return `
+        <div class="space-y-4 animate-pop">
+          <h2 class="text-xl font-black text-[#2D2926]">👨‍👩‍👧‍👦 Jugadores</h2>
+          <div class="flex gap-2">
+            <input id="new-player-name" type="text" placeholder="Nuevo nombre..." class="flex-1 bg-white border border-[#E6DFD5] rounded-xl px-3 py-2.5 text-sm" />
+            <button onclick="addNewPlayer()" class="px-4 py-2.5 rounded-xl bg-[#D96B43] text-white font-bold text-sm">+ Añadir</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            ${state.players.map(name => `
+              <div class="flex justify-between items-center bg-white border border-[#E6DFD5] px-3 py-2.5 rounded-xl">
+                <span class="text-sm font-bold">${escapeHtml(name)}</span>
+                <button onclick="removePlayer('${escapeHtml(name)}')" class="text-[#C85A32] font-bold text-xs">✕</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function formatDate(iso) {
+      try { return new Date(iso).toLocaleDateString('es-ES', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }); } catch { return iso; }
+    }
+
+    function render() {
+      const main = document.getElementById('main-content');
+      updateNavBar();
+      const views = { home: renderHome, setup: renderSetup, game: renderGame, podium: renderPodium, ranking: renderRanking, history: renderHistory, players: renderPlayers };
+      main.innerHTML = (views[state.view] || renderHome)();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      render();
+    });
+  </script>
+</body>
+</html>
