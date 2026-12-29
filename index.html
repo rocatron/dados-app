@@ -503,12 +503,17 @@
 
             <div class="bg-[#F1F6F3] rounded-2xl p-3 border border-[#CFE0D6] space-y-1">
               <p class="font-bold text-[#335946]">1ª Ronda: Ronda Libre</p>
-              <p class="text-[#47755E]">En cada turno eliges libremente a qué cara vas según tu tirada, hasta completar las 6 caras.</p>
+              <p class="text-[#47755E]">En cada turno eliges libremente a qué cara vas según tu tirada, hasta completar las 6 caras. Durante las 3 tiradas de un turno, se puede cambiar de cara elegida en la segunda tirada, pero en la tercera ya no se puede cambiar.</p>
             </div>
 
             <div class="bg-[#FBF6EC] rounded-2xl p-3 border border-[#EDDDBB] space-y-1">
               <p class="font-bold text-[#875C13]">2ª Ronda: Ronda en Orden</p>
               <p class="text-[#9C6F1E]">Es obligatorio ir en orden de menor a mayor valor: 1º Negras, 2º Rojas, 3º Damas, 4º Reinas, 5º Reyes y 6º Ases.</p>
+            </div>
+
+            <div class="bg-[#FAF8F5] rounded-2xl p-3 border border-[#E6DFD5] space-y-1">
+              <p class="font-bold text-[#2D2926]">Reinicio de cubilete (Ronda Libre y Obligada)</p>
+              <p class="text-[#6E655F]">Si antes de finalizar las 3 tiradas se sacan 5 dados de la cara elegida (es igual si es o no con comodines), se vuelven a meter todos los dados en el cubilete para finalizar las tiradas restantes, pudiendo así sumar puntos con más de 5 dados (hasta 15 en un turno).</p>
             </div>
           </div>
 
@@ -780,7 +785,8 @@
         currentPlayerIdx: 0,
         r2FaceIdx: 0,
         hasBet: state.setup.hasBet,
-        betAmount: state.setup.hasBet ? Number(state.setup.betAmount) : 0
+        betAmount: state.setup.hasBet ? Number(state.setup.betAmount) : 0,
+        turnHistory: []
       };
 
       state.turnSelection = { faceId: null, diceCount: null };
@@ -959,6 +965,27 @@
       render();
     }
 
+    function undoLastTurn() {
+      const game = state.activeGame;
+      if (!game || !Array.isArray(game.turnHistory) || game.turnHistory.length === 0) {
+        showToast('No hay turnos anteriores para retroceder', 'info');
+        return;
+      }
+
+      const last = game.turnHistory.pop();
+      game.players = last.playersSnapshot;
+      game.round = last.round;
+      game.currentPlayerIdx = last.currentPlayerIdx;
+      game.r2FaceIdx = last.r2FaceIdx;
+      state.turnSelection = {
+        faceId: last.faceId || null,
+        diceCount: last.diceCount !== undefined ? last.diceCount : null
+      };
+
+      render();
+      showToast(`Retrocedido al turno de ${last.playerName}`, 'info');
+    }
+
     function confirmTurnScore() {
       const game = state.activeGame;
       if (!game) return;
@@ -975,9 +1002,20 @@
         return;
       }
       if (diceCount === null || diceCount === undefined) {
-        showToast('Pulsa cuántos dados has sacado (0 a 5)', 'error');
+        showToast('Pulsa cuántos dados has sacado (0 a 15)', 'error');
         return;
       }
+
+      if (!Array.isArray(game.turnHistory)) game.turnHistory = [];
+      game.turnHistory.push({
+        playerName: currentPlayer.name,
+        round: game.round,
+        currentPlayerIdx: game.currentPlayerIdx,
+        r2FaceIdx: game.r2FaceIdx,
+        faceId: activeFaceId,
+        diceCount,
+        playersSnapshot: JSON.parse(JSON.stringify(game.players))
+      });
 
       const faceObj = DICE_FACES.find(f => f.id === activeFaceId);
       const points = diceCount * faceObj.value;
@@ -1090,6 +1128,7 @@
       const found = state.pausedGames.find(g => g.id === gameId);
       if (!found) return;
       state.activeGame = JSON.parse(JSON.stringify(found));
+      if (!Array.isArray(state.activeGame.turnHistory)) state.activeGame.turnHistory = [];
       state.turnSelection = { faceId: null, diceCount: null };
       navigateTo('game');
       showToast('Partida reanudada', 'success');
@@ -1199,9 +1238,9 @@
           <p class="text-xs text-[#6E655F]">
             <strong class="text-[#2D2926]">${escapeHtml(player.name)}</strong> · ${roundKey === 'r1' ? 'Ronda 1' : 'Ronda 2'} · <span class="${face.color} font-bold">${face.name} (${face.value} pt/dado)</span>
           </p>
-          <div class="grid grid-cols-3 gap-2">
-            ${[0, 1, 2, 3, 4, 5].map(d => `
-              <button onclick="applyCellEdit(${playerIdx}, '${roundKey}', '${faceId}', ${d * face.value})" class="py-3 rounded-xl bg-[#FAF8F5] hover:bg-[#FDF3EE] border border-[#E6DFD5] hover:border-[#D96B43] text-[#2D2926] font-extrabold text-sm transition">
+          <div class="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1">
+            ${Array.from({ length: 16 }, (_, d) => d).map(d => `
+              <button onclick="applyCellEdit(${playerIdx}, '${roundKey}', '${faceId}', ${d * face.value})" class="py-2.5 rounded-xl bg-[#FAF8F5] hover:bg-[#FDF3EE] border border-[#E6DFD5] hover:border-[#D96B43] text-[#2D2926] font-extrabold text-xs transition">
                 ${d} dados (${d * face.value} pts)
               </button>
             `).join('')}
@@ -1227,6 +1266,7 @@
       const r1Score = getPlayerRoundScore(player, 'r1');
       const r2Score = getPlayerRoundScore(player, 'r2');
       const currentTotal = r1Score + r2Score;
+      const canUndo = Array.isArray(game.turnHistory) && game.turnHistory.length > 0;
 
       const activeFaceObj = isRound1
         ? DICE_FACES.find(f => f.id === state.turnSelection.faceId)
@@ -1241,9 +1281,14 @@
         <div class="space-y-4 animate-pop pb-6">
           <!-- Barra superior de estado de partida -->
           <div class="flex items-center justify-between gap-2">
-            <button onclick="pauseCurrentGame()" class="px-3 py-2 rounded-xl bg-[#FBF6EC] hover:bg-[#F5E7C8] border border-[#EDDDBB] text-[#875C13] font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
-              <span>⏸️</span> Pausar
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="pauseCurrentGame()" class="px-3 py-2 rounded-xl bg-[#FBF6EC] hover:bg-[#F5E7C8] border border-[#EDDDBB] text-[#875C13] font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+                <span>⏸️</span> Pausar
+              </button>
+              <button onclick="undoLastTurn()" ${canUndo ? '' : 'disabled'} title="Retroceder al turno anterior" class="px-2.5 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#F5EFEA] disabled:opacity-40 border border-[#E6DFD5] text-[#2D2926] font-bold text-xs flex items-center gap-1 transition active:scale-95">
+                <span>↩️</span> Atrás
+              </button>
+            </div>
 
             <div class="text-center">
               <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${
@@ -1337,7 +1382,7 @@
             </div>
           `}
 
-          <!-- PASO B: Selector de Cantidad de Dados Conseguidos (0 a 5) -->
+          <!-- PASO B: Selector de Cantidad de Dados Conseguidos (0 a 15) -->
           <div class="warm-card rounded-3xl p-4 space-y-3 ${!activeFaceObj ? 'opacity-50 pointer-events-none' : ''}">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold text-[#2D2926]">
@@ -1351,12 +1396,12 @@
             </div>
 
             <div class="grid grid-cols-6 gap-2">
-              ${[0, 1, 2, 3, 4, 5].map(num => {
+              ${Array.from({ length: 16 }, (_, num) => num).map(num => {
                 const isSelected = selectedDice === num;
                 return `
                   <button
                     onclick="selectTurnDiceCount(${num})"
-                    class="py-3.5 rounded-2xl font-black text-lg border transition active:scale-90 ${
+                    class="py-3 rounded-2xl font-black text-base border transition active:scale-90 ${
                       isSelected
                         ? 'bg-[#D96B43] text-white border-[#D96B43] shadow-sm scale-105'
                         : 'bg-white text-[#2D2926] border-[#E6DFD5] hover:border-[#D96B43]'
@@ -1373,7 +1418,7 @@
               <span class="text-xs text-[#6E655F] font-medium">
                 ${activeFaceObj && selectedDice !== null
                   ? `${selectedDice} dado${selectedDice !== 1 ? 's' : ''} × ${activeFaceObj.value} pt${activeFaceObj.value > 1 ? 's' : ''}`
-                  : 'Selecciona cara y cantidad'}
+                  : 'Selecciona cara y cantidad (0–15)'}
               </span>
               <span class="text-lg font-black ${previewPoints !== null ? 'text-[#C85A32]' : 'text-[#B8AFA8]'}">
                 ${previewPoints !== null ? `+${previewPoints} puntos` : '-- pts'}
